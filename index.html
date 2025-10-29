@@ -6,9 +6,27 @@
     <title>Camilo Kernel - Próximamente</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+        
+        /* --- Variables de Color para fácil edición --- */
+        :root {
+            --bg-color: #121212;
+            --text-color: #E0E0E0;
+
+            /* Variables de color dinámicas:
+              Estas serán actualizadas por JavaScript para crear el efecto.
+              Default es Oro.
+            */
+            --neon-primary-rgb: 255, 215, 0;  /* Oro RGB */
+            --neon-secondary-rgb: 255, 140, 0; /* Naranja RGB */
+            
+            --neon-primary: rgb(var(--neon-primary-rgb));
+            --neon-secondary: rgb(var(--neon-secondary-rgb));
+        }
+
+        /* --- Estilo Base y Cursor --- */
         body {
-            background-color: #121212;
-            color: #E0E0E0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             font-family: 'Roboto', sans-serif;
             display: flex;
             justify-content: center;
@@ -17,37 +35,272 @@
             margin: 0;
             text-align: center;
             overflow: hidden;
+            /* Ocultamos el cursor por defecto */
+            cursor: none;
         }
+
         .container {
-            z-index: 2;
+            z-index: 2; /* Sube el contenedor para que la ola pase por detrás */
+            position: relative; /* Necesario para z-index */
             padding: 20px;
         }
+
         h1 {
             font-size: 3rem;
             font-weight: 700;
-            margin-bottom: 0.5em;
+            margin: 0;
             letter-spacing: 2px;
             text-transform: uppercase;
         }
+
         p {
             font-size: 1.2rem;
             font-weight: 300;
-            margin-top: 0;
+            margin-top: 1em;
         }
-        .brand {
-            border: 2px solid #E0E0E0;
+
+        /* --- Borde de Neón Giratorio y Multicolor --- */
+        
+        /* 1. El contenedor exterior define la forma y el brillo */
+        .brand-container {
+            position: relative;
+            padding: 4px; /* Grosor del borde */
+            border-radius: 12px;
+            z-index: 2;
+            /* El "brillo" de neón exterior (AHORA USA LA VARIABLE RGB) */
+            box-shadow: 0 0 20px rgba(var(--neon-primary-rgb), 0.5), 
+                        0 0 40px rgba(var(--neon-primary-rgb), 0.3);
+            /* Transición MUCHO MÁS SUAVE para el cambio de color del brillo */
+            transition: box-shadow 2.5s ease-in-out;
+        }
+
+        /* 2. El pseudo-elemento ::before es el gradiente giratorio */
+        .brand-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: conic-gradient(
+                from var(--angle), 
+                var(--neon-primary), 
+                var(--neon-secondary), 
+                var(--neon-primary),
+                var(--neon-secondary), 
+                var(--neon-primary)
+            );
+            border-radius: 12px;
+            z-index: -1;
+            /* Aceleramos la animación de giro */
+            animation: spin 1.5s linear infinite;
+            /* Transición MUCHO MÁS SUAVE para el cambio de color del gradiente */
+            transition: background 2.5s ease-in-out;
+        }
+
+        /* 3. El contenedor interior tiene el fondo oscuro para crear el "borde" */
+        .brand-content {
+            background-color: var(--bg-color);
             padding: 10px 20px;
-            display: inline-block;
+            border-radius: 10px; /* Ligeramente más pequeño que el exterior */
         }
+
+        @keyframes spin {
+            from {
+                --angle: 0deg;
+            }
+            to {
+                --angle: 360deg;
+            }
+        }
+
+        /* --- Efecto de Cursor Personalizado y Estela --- */
+
+        /* 1. El nuevo cursor personalizado */
+        #custom-cursor {
+            position: fixed;
+            width: 28px; /* Tamaño del círculo exterior */
+            height: 28px;
+            border: 2px solid var(--neon-primary); /* USA VARIABLE */
+            border-radius: 50%;
+            pointer-events: none; /* Permite hacer clic "a través" de él */
+            transform: translate(-50%, -50%); /* Centra el cursor */
+            z-index: 9999;
+            /* Transición suave para el movimiento Y el color */
+            transition: transform 0.05s ease-out, border-color 2.5s ease-in-out;
+        }
+
+        /* 2. El punto central del cursor */
+        #custom-cursor::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background-color: var(--neon-primary); /* USA VARIABLE */
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            /* Transición suave para el color */
+            transition: background-color 2.5s ease-in-out;
+        }
+
+        /* 3. Los puntos de la estela ("destellos") */
+        .mouse-trail {
+            position: fixed;
+            width: 25px;
+            height: 25px;
+            /* USA VARIABLE RGB */
+            background: radial-gradient(
+                circle, 
+                rgba(var(--neon-primary-rgb), 0.3) 0%, 
+                rgba(var(--neon-primary-rgb), 0) 60%
+            );
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9998;
+            /* Animación para desvanecerse y encogerse */
+            animation: fadeOut 1.5s linear forwards;
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.3);
+            }
+        }
+        
+        /* --- ¡NUEVO! Ola de Humo al Cambiar de Color --- */
+        .color-wave {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            width: 0;
+            height: 0;
+            /* El "humo" usa el color primario actual */
+            background: radial-gradient(
+                circle, 
+                rgba(var(--neon-primary-rgb), 0.2) 0%, /* Humo */
+                rgba(var(--neon-primary-rgb), 0) 60%  /* Se desvanece */
+            );
+            z-index: 1; /* Detrás del contenedor de texto (z-index: 2) */
+            /* La animación de expansión */
+            animation: expandWave 2.5s ease-out forwards;
+        }
+
+        @keyframes expandWave {
+            from {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            to {
+                /* Se expande a 3 veces el tamaño de la diagonal de la pantalla */
+                width: 300vmax; 
+                height: 300vmax;
+                opacity: 0;
+            }
+        }
+
     </style>
 </head>
 <body>
+
     <div class="container">
-        <div class="brand">
-            <h1>Camilo Kernel</h1>
+        <!-- Contenedor para el efecto de borde de neón -->
+        <div class="brand-container">
+            <div class="brand-content">
+                <h1>Camilo Kernel</h1>
+            </div>
         </div>
         <p>Director Creativo & Estratega en IA</p>
         <p>El futuro se está construyendo. Vuelve pronto.</p>
     </div>
+
+    <!-- Elemento para el cursor personalizado -->
+    <div id="custom-cursor"></div>
+
+    <script>
+        const customCursor = document.getElementById('custom-cursor');
+        
+        // --- 1. Movimiento del Cursor Personalizado ---
+        document.addEventListener('mousemove', (e) => {
+            customCursor.style.left = `${e.clientX}px`;
+            customCursor.style.top = `${e.clientY}px`;
+        });
+        
+        // --- 2. Creación de la Estela ---
+        function createTrail(x, y) {
+            const trailDot = document.createElement('div');
+            trailDot.className = 'mouse-trail';
+            trailDot.style.left = `${x}px`;
+            trailDot.style.top = `${y}px`;
+            document.body.appendChild(trailDot);
+
+            setTimeout(() => {
+                trailDot.remove();
+            }, 1500);
+        }
+
+        let trailTimeout;
+        document.addEventListener('mousemove', (e) => {
+            if (!trailTimeout) {
+                trailTimeout = setTimeout(() => {
+                    createTrail(e.clientX, e.clientY);
+                    trailTimeout = null; 
+                }, 50); 
+            }
+        });
+
+        // --- 3. Ciclador de Color "Millon de Dólares" ---
+        
+        // Lista de colores "de lujo" (Primario, Secundario)
+        const colorThemes = [
+            { primary: '255, 215, 0', secondary: '255, 140, 0' }, // Oro / Naranja
+            { primary: '255, 0, 170', secondary: '200, 0, 255' }, // Rosa / Magenta
+            { primary: '0, 191, 255', secondary: '0, 255, 255' }, // Azul / Cyan
+            { primary: '50, 255, 50', secondary: '170, 255, 0' }  // Verde / Lima
+        ];
+
+        let currentThemeIndex = 0;
+        const rootStyle = document.documentElement.style;
+
+        // --- ¡NUEVO! Función para crear la Ola de Humo ---
+        function createColorWave() {
+            const wave = document.createElement('div');
+            wave.className = 'color-wave';
+            // Se inserta antes del primer hijo para que quede detrás
+            document.body.insertBefore(wave, document.body.firstChild); 
+
+            // Se auto-destruye después de la animación (2.5s)
+            setTimeout(() => {
+                wave.remove();
+            }, 2500);
+        }
+
+        // Cambia el tema cada 5 segundos (MÁS LENTO)
+        setInterval(() => {
+            // Avanza al siguiente índice de color
+            currentThemeIndex = (currentThemeIndex + 1) % colorThemes.length;
+            const nextTheme = colorThemes[currentThemeIndex];
+            
+            // Actualiza las variables CSS globales
+            rootStyle.setProperty('--neon-primary-rgb', nextTheme.primary);
+            rootStyle.setProperty('--neon-secondary-rgb', nextTheme.secondary);
+
+            // ¡Llama a la función de la ola!
+            createColorWave();
+
+        }, 5000); // 5000ms = 5 segundos (antes 3000ms)
+
+        // Lanza una ola al cargar la página por primera vez
+        setTimeout(createColorWave, 100);
+
+    </script>
 </body>
 </html>
+
